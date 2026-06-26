@@ -1,0 +1,8 @@
+# Tells Grafana to load dashboard JSON from /var/lib/grafana/dashboards.
+apiVersion: 1
+providers:
+  - name: srtm
+    type: file
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards

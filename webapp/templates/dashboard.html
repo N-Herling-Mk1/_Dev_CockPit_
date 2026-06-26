@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <h1>FLEET</h1>
+    <div class="controls">
+      <button id="btn-start" class="btn">BOOT FLEET</button>
+      <button id="btn-stop"  class="btn ghost">DRAIN</button>
+      <span class="stat" id="fleet-stat">— / — up</span>
+    </div>
+  </div>
+  <p class="hint">Each node is one OPC&nbsp;UA endpoint <code>127.0.0.x:4841</code>.
+     Lit = reachable. This is the ground truth the WinCC panels are supposed to mirror.</p>
+  <div class="grid" id="fleet-grid"></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

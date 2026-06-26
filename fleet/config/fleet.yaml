@@ -1,0 +1,18 @@
+# SRTM ghost fleet configuration.
+#
+# On Linux the entire 127.0.0.0/8 routes to lo, so every 127.0.0.<octet>
+# binds with no root and no `ip addr add`. To model 200 boards, set
+# count: 200 (octets 1..200 used; .1 is the normal loopback and is fine).
+#
+# Real ATLAS deployment is per-IP on a single port (4841). This mirrors that:
+# multi-board scaling == more loopback IPs, identical driver config form,
+# only the octets differ.
+
+count: 5            # number of ghosts (set to 200 for the full fleet)
+first_octet: 2     # start at 127.0.0.2 (sandbox-safe; use 1 on bigmem3 if free)
+port: 4841         # same port as the real board -- discrimination is by IP
+tick_seconds: 1.0  # how often each ghost advances its channel values
+
+# Per-ghost replay source would go here once wired to parquet captures:
+# replay_dir: ~/srtm_record/captures/
+# design_xml: ~monitor/quasar-srtm-built/Design/Design.xml

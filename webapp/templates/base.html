@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ghost Cockpit — SRTM fleet</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tron.css') }}">
+  <link rel="icon" type="image/png" href="/assets/images/favicon.png?v=3">
+  <link rel="alternate icon" href="/assets/images/favicon.ico?v=3" sizes="any">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="logo-link" title="home">
+      <img src="/assets/images/Dev_Area.png" alt="Dev Area" class="area-logo">
+    </a>
+    <div class="ident">
+      <a href="/" class="area-name">//Dev_Area_</a>
+      <div class="brand">
+        <span class="glyph">◢◤</span>
+        <span class="title">GHOST&nbsp;COCKPIT</span>
+        <span class="sub">SRTM fleet · bigmem3</span>
+      </div>
+      <div class="statusrow">
+        <span class="dot" id="link-dot"></span>
+        <span class="link-text" id="link-text">link: —</span>
+        <button class="linkbtn" id="link-btn">CONNECT</button>
+        <span class="sep"></span>
+        <span class="dot" id="fresh-dot"></span>
+        <span class="link-text" id="fresh-text">truth: —</span>
+      </div>
+    </div>
+    <nav class="keygrid">
+      <a href="/"         class="key home">HOME</a>
+      <a href="/"         class="key {{ 'on' if active=='dashboard' else '' }}">FLEET</a>
+      <a href="/terminal" class="key {{ 'on' if active=='terminal'  else '' }}">TERMINAL</a>
+      <a href="/grafana"  class="key {{ 'on' if active=='grafana'   else '' }}">GRAFANA</a>
+    </nav>
+  </header>
+  <main class="stage">
+    {% block content %}{% endblock %}
+  </main>
+  <script>
+    // global freshness poll -- the "is data flowing?" heartbeat in the topbar
+    async function pollFreshness() {
+      try {
+        const r = await fetch('/api/freshness');
+        const j = await r.json();
+        const dot = document.getElementById('fresh-dot');
+        const txt = document.getElementById('fresh-text');
+        if (j.age_s == null) {
+          dot.className = 'dot stale';
+          txt.textContent = 'truth: offline';
+        } else {
+          dot.className = j.age_s < 15 ? 'dot live' : 'dot stale';
+          txt.textContent = 'truth: ' + j.age_s + 's ago';
+        }
+      } catch (e) { /* leave as-is */ }
+    }
+    pollFreshness(); setInterval(pollFreshness, 5000);
+
+    // push-button SSH tunnel to bigmem3
+    const linkBtn = document.getElementById('link-btn');
+    const linkDot = document.getElementById('link-dot');
+    const linkText = document.getElementById('link-text');
+    async function pollLink() {
+      try {
+        const j = await (await fetch('/api/tunnel/status')).json();
+        const allUp = j.running && j.total > 0 && j.up === j.total;
+        linkDot.className = 'dot ' + (allUp ? 'live' : (j.running ? 'stale' : ''));
+        linkText.textContent = j.running ? `link: ${j.up}/${j.total}` : 'link: down';
+        linkBtn.textContent = j.running ? 'DISCONNECT' : 'CONNECT';
+        linkBtn.classList.toggle('connected', j.running);
+      } catch (e) { linkText.textContent = 'link: ?'; }
+    }
+    linkBtn.addEventListener('click', async () => {
+      const disconnecting = linkBtn.textContent === 'DISCONNECT';
+      linkBtn.disabled = true; linkText.textContent = 'link: …';
+      try {
+        const r = await fetch(disconnecting ? '/api/tunnel/stop' : '/api/tunnel/start',
+                              { method: 'POST' });
+        const j = await r.json();
+        if (!j.ok && j.msg) {
+          linkText.textContent = 'link: ' + j.msg.slice(0, 22);
+          if (j.log) console.warn('[tunnel]', j.command, '\n', j.log);
+        }
+      } catch (e) { /* fall through to poll */ }
+      linkBtn.disabled = false; pollLink();
+    });
+    pollLink(); setInterval(pollLink, 5000);
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

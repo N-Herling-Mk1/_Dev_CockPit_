@@ -1,0 +1,49 @@
+# InfluxDB + Grafana for the Ghost Cockpit.
+#
+# These are sane defaults. Reconcile org/bucket/token/version against Prof.
+# Cheu's repo once you have it -- the only things that must match the rest of
+# this project are INFLUX_ORG, INFLUX_BUCKET, and the token used by the poller
+# (poller/opcua_to_influx.py) and the Flask /api/freshness query.
+#
+#   docker compose -f infra/docker-compose.yml up -d
+#   Grafana  -> http://localhost:3000   (anonymous, embedding on)
+#   InfluxDB -> http://localhost:8086    (user: admin / pass: ghostadmin)
+#
+# Tunnel both to your Windows box:
+#   ssh -L 3000:localhost:3000 -L 8086:localhost:8086 -L 5000:localhost:5000 you@bigmem3
+
+services:
+  influxdb:
+    image: influxdb:2.7
+    container_name: ghost-influx
+    ports: ["8086:8086"]
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: ghostadmin
+      DOCKER_INFLUXDB_INIT_ORG: atlas-dcs
+      DOCKER_INFLUXDB_INIT_BUCKET: srtm
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: dev-token
+    volumes:
+      - influx-data:/var/lib/influxdb2
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: ghost-grafana
+    ports: ["3000:3000"]
+    depends_on: [influxdb]
+    environment:
+      # --- iframe embedding (so the Flask /grafana page can show panels) ---
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_COOKIE_SAMESITE: none
+      GF_USERS_DEFAULT_THEME: dark
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - ./grafana/dashboards:/var/lib/grafana/dashboards
+
+volumes:
+  influx-data:
+  grafana-data:

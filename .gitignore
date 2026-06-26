@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.log
+/tmp/
+.env
+# never commit real tokens / certs
+infra/**/secrets*

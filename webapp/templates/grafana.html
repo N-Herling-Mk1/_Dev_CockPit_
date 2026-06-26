@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <h1>GRAFANA</h1>
+    <div class="controls">
+      <button class="btn view-tab on" data-view="overlay">TRUTH vs WINCC</button>
+      <button class="btn view-tab" data-view="truth">GHOST TRUTH</button>
+      <button class="btn view-tab" data-view="archive">WINCC ARCHIVE</button>
+    </div>
+  </div>
+  <p class="hint">Side-by-side with a WinCC panel, this is how you catch a frozen app:
+     if Grafana moves and the panel doesn't, the panel render is stale; if both
+     freeze, the pipeline is stale.</p>
+
+  <!-- Replace UID/panelId with your provisioned dashboard's values.
+       allow_embedding=true + anonymous auth are set in docker-compose env. -->
+  <div class="frames">
+    <iframe id="gf-overlay" class="gf on"
+      src="{{ grafana_url }}/d-solo/srtm-overlay/srtm-overlay?orgId=1&panelId=1&theme=dark&refresh=5s"></iframe>
+    <iframe id="gf-truth" class="gf"
+      src="{{ grafana_url }}/d-solo/srtm-overlay/srtm-overlay?orgId=1&panelId=2&theme=dark&refresh=5s"></iframe>
+    <iframe id="gf-archive" class="gf"
+      src="{{ grafana_url }}/d-solo/srtm-overlay/srtm-overlay?orgId=1&panelId=3&theme=dark&refresh=5s"></iframe>
+  </div>
+  <p class="hint small">No frame? Grafana blocks iframes by default — confirm
+     <code>GF_SECURITY_ALLOW_EMBEDDING=true</code> and anonymous access in
+     <code>infra/docker-compose.yml</code>, and that Grafana is tunnelled to
+     <code>{{ grafana_url }}</code>.</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.querySelectorAll('.view-tab').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.view-tab').forEach(x => x.classList.remove('on'));
+      document.querySelectorAll('.gf').forEach(f => f.classList.remove('on'));
+      b.classList.add('on');
+      document.getElementById('gf-' + b.dataset.view).classList.add('on');
+    });
+  });
+</script>
+{% endblock %}

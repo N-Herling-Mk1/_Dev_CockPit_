@@ -1,0 +1,37 @@
+# Cockpit config -- this app runs LOCALLY on your Windows box and reaches
+# bigmem3 over an SSH tunnel. Edit to taste; the CONNECT button reads this.
+
+ssh:
+  backend: auto          # auto | openssh | plink
+  host: eepp-bigmem3.physics.arizona.edu
+  user: naherlin         # the account you tunnel through
+  plink_session: ""      # if you use PuTTY: name of a saved session (plink -load)
+
+# Local port  ->  remote service on bigmem3. Add more as needed.
+forwards:
+  - { name: grafana,  local: 3000, remote_host: localhost, remote_port: 3000 }
+  - { name: influxdb, local: 8086, remote_host: localhost, remote_port: 8086 }
+  # The Flask cockpit itself does NOT need a forward -- it's already local.
+  # Fleet ghosts live on bigmem3 loopback (127.0.0.x:4841); forwarding 200 of
+  # them is impractical -- a small status-agent on bigmem3 (one port) is the
+  # right way to surface fleet status here. See note in the chat / TODO.
+
+# Native PuTTY launcher. The TERMINAL view opens these as real PuTTY windows.
+putty:
+  exe: ""                # blank = auto-find (PATH, then C:\Program Files\PuTTY)
+  sessions:
+    # Use `load:` to reuse a saved PuTTY session (preserves X11 etc).
+    # Or `user:`/`host:` to connect ad-hoc via ssh.host below.
+    - { name: "naherlin (fleet)", user: naherlin }
+    - { name: "monitor (WinCC, X11)", user: monitor }
+    # e.g. once you save an X11-enabled session in PuTTY:
+    # - { name: "monitor (X11 saved)", load: "monitor@bigmem3" }
+
+# Embedded xterm.js terminal (TERMINAL view). Interactive ssh into bigmem3 --
+# prompts for your password in the browser (no key needed to sign in).
+terminal:
+  backend: auto          # auto | openssh | plink
+  sessions:
+    - { name: windows,  local: true }      # local PowerShell terminal, in-page
+    - { name: naherlin, user: naherlin }
+    - { name: monitor,  user: monitor }

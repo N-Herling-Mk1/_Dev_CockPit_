@@ -1,0 +1,14 @@
+# Grafana auto-provisioned InfluxDB datasource (Flux query language).
+apiVersion: 1
+datasources:
+  - name: InfluxDB-SRTM
+    type: influxdb
+    access: proxy
+    url: http://influxdb:8086
+    jsonData:
+      version: Flux
+      organization: atlas-dcs
+      defaultBucket: srtm
+    secureJsonData:
+      token: dev-token
+    isDefault: true

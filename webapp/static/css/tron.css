@@ -1,0 +1,214 @@
+:root{
+  --bg:#07090c; --bg2:#0c1117; --panel:#0a0f15;
+  --beam:#ff5a1f;            /* Ares red-team beam (primary) */
+  --beam-soft:#ff8a4d;
+  --cyan:#36e3ff;            /* legacy TRON cyan (secondary) */
+  --line:#1b2733; --line2:#243443;
+  --text:#cfe3ee; --dim:#5d7488; --ok:#37ffb0; --bad:#ff3b54;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+
+  /* ---- UI SCALE KNOBS ---------------------------------------------------
+     --ui   = global scale for all text/buttons/spacing (2 = twice default)
+     --logo = scale for the Dev_Area logo + //Dev_Area_ name (4 = 4x default)
+     Tune these two numbers to resize the whole interface.                  */
+  --ui:1.4;
+  --logo:6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:
+    radial-gradient(1200px 500px at 80% -10%, rgba(255,90,31,.10), transparent 60%),
+    radial-gradient(900px 500px at 0% 110%, rgba(54,227,255,.06), transparent 60%),
+    var(--bg);
+  color:var(--text); font-family:var(--mono);
+  font-size:calc(13px * var(--ui)); letter-spacing:.02em;
+  display:flex; flex-direction:column;
+}
+code{color:var(--beam-soft); background:rgba(255,90,31,.08); padding:0 .3em; border-radius:2px}
+
+/* topbar */
+.topbar{
+  display:flex; align-items:center; gap:calc(12px * var(--ui)); flex-wrap:wrap;
+  padding:calc(6px * var(--ui)) calc(12px * var(--ui)); border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,var(--bg2),transparent);
+}
+.brand{display:flex; align-items:baseline; gap:calc(6px * var(--ui))}
+.glyph{color:var(--beam); text-shadow:0 0 12px var(--beam)}
+.title{font-weight:700; letter-spacing:.18em; font-size:calc(13px * var(--ui))}
+.sub{color:var(--dim); font-size:calc(11px * var(--ui))}
+.toggles{display:flex; gap:calc(4px * var(--ui)); margin-left:calc(6px * var(--ui))}
+.tog{
+  text-decoration:none; color:var(--dim);
+  padding:calc(6px * var(--ui)) calc(14px * var(--ui));
+  border:1px solid var(--line2); border-radius:2px;
+  letter-spacing:.12em; font-size:calc(12px * var(--ui)); transition:.15s;
+}
+.tog:hover{color:var(--text); border-color:var(--beam)}
+.tog.on{
+  color:#07090c; background:var(--beam); border-color:var(--beam);
+  box-shadow:0 0 18px rgba(255,90,31,.45);
+}
+.freshness{display:flex; align-items:center; gap:calc(8px * var(--ui)); color:var(--dim); font-size:calc(12px * var(--ui))}
+.dot{width:calc(9px * var(--ui)); height:calc(9px * var(--ui)); border-radius:50%;
+  background:var(--dim); box-shadow:0 0 8px currentColor}
+.dot.live{background:var(--ok); color:var(--ok)}
+.dot.stale{background:var(--bad); color:var(--bad)}
+
+/* logo (standalone, clickable=home) + identity stack beside it */
+.logo-link{display:block; text-decoration:none; flex:0 0 auto}
+.area-logo{
+  width:calc(30px * var(--logo)); height:calc(30px * var(--logo));
+  border-radius:calc(6px * var(--ui)); border:1px solid var(--line2); object-fit:cover;
+  box-shadow:0 0 calc(14px * var(--ui)) rgba(255,90,31,.35);
+}
+.logo-link:hover .area-logo{border-color:var(--beam); box-shadow:0 0 calc(20px * var(--ui)) rgba(255,90,31,.5)}
+.ident{display:flex; flex-direction:column; justify-content:center; gap:calc(7px * var(--ui))}
+.area-name{
+  font-size:calc(26px * var(--ui)); letter-spacing:.10em; color:var(--beam-soft);
+  white-space:nowrap; text-decoration:none; line-height:1;
+}
+.area-name:hover{color:var(--beam)}
+
+/* stage / panel */
+.stage{flex:1; padding:calc(9px * var(--ui)); min-height:0; display:flex}
+.panel{
+  flex:1; display:flex; flex-direction:column; min-height:0;
+  border:1px solid var(--line); border-radius:3px;
+  background:linear-gradient(180deg,var(--panel),#070a0e);
+}
+.panel-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:calc(8px * var(--ui)) calc(12px * var(--ui)); border-bottom:1px solid var(--line);
+}
+.panel-head h1{margin:0; font-size:calc(14px * var(--ui)); letter-spacing:.22em; color:var(--beam-soft)}
+.controls{display:flex; gap:calc(8px * var(--ui)); align-items:center}
+.stat{color:var(--dim); font-size:calc(12px * var(--ui)); margin-left:calc(6px * var(--ui))}
+.hint{margin:calc(8px * var(--ui)) calc(12px * var(--ui)) 0; color:var(--dim);
+  font-size:calc(12px * var(--ui)); line-height:1.5}
+.hint.small{font-size:calc(11px * var(--ui)); margin-top:calc(6px * var(--ui))}
+
+/* buttons */
+.btn{
+  font-family:var(--mono); font-size:calc(12px * var(--ui)); letter-spacing:.1em;
+  color:var(--text); background:transparent;
+  border:1px solid var(--beam); border-radius:2px;
+  padding:calc(6px * var(--ui)) calc(12px * var(--ui)); cursor:pointer; transition:.15s;
+}
+.btn:hover{background:var(--beam); color:#07090c; box-shadow:0 0 16px rgba(255,90,31,.4)}
+.btn.ghost{border-color:var(--line2); color:var(--dim)}
+.btn.ghost:hover{border-color:var(--cyan); background:transparent; color:var(--cyan); box-shadow:none}
+.btn.on{background:var(--beam); color:#07090c}
+.session-tab.on,.view-tab.on{box-shadow:0 0 16px rgba(255,90,31,.4)}
+
+/* fleet grid -- the signature element: beam nodes */
+.grid{
+  flex:1; overflow:auto; padding:calc(8px * var(--ui));
+  display:grid; gap:calc(8px * var(--ui));
+  grid-template-columns:repeat(auto-fill,minmax(calc(112px * var(--ui)),1fr));
+  align-content:start;
+}
+.node{
+  border:1px solid var(--line2); border-radius:3px;
+  padding:calc(8px * var(--ui)) calc(10px * var(--ui));
+  background:#080c11; position:relative; overflow:hidden;
+}
+.node .nm{font-size:calc(11px * var(--ui)); color:var(--text); letter-spacing:.06em}
+.node .ip{font-size:calc(10px * var(--ui)); color:var(--dim)}
+.node.up{border-color:var(--beam)}
+.node.up::before{
+  content:""; position:absolute; left:0; top:0; bottom:0; width:calc(3px * var(--ui));
+  background:var(--beam); box-shadow:0 0 14px var(--beam);
+  animation:beam 1.6s ease-in-out infinite;
+}
+.node.down{opacity:.45}
+.node.down .nm{color:var(--dim)}
+@keyframes beam{0%,100%{opacity:.4}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.node.up::before{animation:none;opacity:.9}}
+
+/* terminal (legacy embed; unused on Windows) */
+.terminal{flex:1; margin:14px 16px 16px; border:1px solid var(--line2);
+  border-radius:3px; background:#000; padding:6px; min-height:0}
+
+/* grafana frames */
+.frames{flex:1; margin:calc(8px * var(--ui)) calc(12px * var(--ui)); position:relative; min-height:420px}
+.gf{display:none; width:100%; height:100%; border:1px solid var(--line2);
+  border-radius:3px; background:#0a0f15}
+.gf.on{display:block}
+
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--line2); border-radius:6px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* push-button SSH tunnel control (topbar) */
+.link{display:flex; align-items:center; gap:calc(8px * var(--ui)); margin-left:auto}
+.link .link-text{color:var(--dim); font-size:calc(11px * var(--ui)); white-space:nowrap}
+.linkbtn{
+  font-family:var(--mono); font-size:calc(11px * var(--ui)); letter-spacing:.10em;
+  color:var(--cyan); background:transparent;
+  border:1px solid var(--line2); border-radius:2px;
+  padding:calc(4px * var(--ui)) calc(11px * var(--ui)); cursor:pointer; transition:.15s;
+}
+.linkbtn:hover{border-color:var(--cyan); box-shadow:0 0 12px rgba(54,227,255,.35)}
+.linkbtn.connected{color:#07090c; background:var(--cyan); border-color:var(--cyan)}
+.linkbtn:disabled{opacity:.5; cursor:default; box-shadow:none}
+
+/* PuTTY launcher session cards (TERMINAL / SESSIONS view) */
+.sessions{display:flex; flex-direction:column; gap:calc(10px * var(--ui));
+  padding:calc(8px * var(--ui)); max-width:calc(520px * var(--ui))}
+.session-card{
+  display:flex; align-items:center; gap:calc(14px * var(--ui));
+  font-family:var(--mono); font-size:calc(13px * var(--ui)); letter-spacing:.04em; text-align:left;
+  color:var(--text); background:#080c11;
+  border:1px solid var(--beam); border-radius:3px;
+  padding:calc(14px * var(--ui)) calc(16px * var(--ui)); cursor:pointer; transition:.15s;
+}
+.session-card:hover{background:rgba(255,90,31,.10); box-shadow:0 0 18px rgba(255,90,31,.30)}
+.session-card:disabled{opacity:.5; cursor:default; box-shadow:none}
+.session-card .sc-glyph{color:var(--beam); font-size:calc(16px * var(--ui)); text-shadow:0 0 10px var(--beam)}
+.session-card .sc-name{flex:1}
+.session-card .sc-go{color:var(--cyan); font-size:calc(11px * var(--ui)); letter-spacing:.12em}
+
+/* ---- top-right KEY GRID (nav as keycaps) ------------------------------ */
+.keygrid{
+  margin-left:auto; align-self:center;
+  display:flex; flex-wrap:wrap; justify-content:flex-end;
+  gap:calc(6px * var(--ui)); width:calc(202px * var(--ui));
+}
+.key{
+  flex:0 0 calc(98px * var(--ui));
+  display:flex; align-items:center; justify-content:center;
+  padding:calc(10px * var(--ui)) 0;
+  font-family:var(--mono); font-size:calc(12px * var(--ui)); letter-spacing:.12em;
+  color:var(--dim); text-decoration:none;
+  background:linear-gradient(180deg,#121a23,#0a0f15);
+  border:1px solid var(--line2); border-top-color:#33485a;
+  border-radius:calc(4px * var(--ui));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 calc(2px * var(--ui)) 0 #05080b;
+  transition:transform .08s, border-color .12s, color .12s, background .12s;
+}
+.key:hover{color:var(--text); border-color:var(--beam); transform:translateY(calc(-1px * var(--ui)))}
+.key:active{transform:translateY(calc(1px * var(--ui)));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.key.on{
+  color:#07090c; background:var(--beam);
+  border-color:var(--beam); border-top-color:var(--beam-soft);
+  box-shadow:0 0 calc(16px * var(--ui)) rgba(255,90,31,.5);
+}
+/* HOME key reads as the distinct cyan "return" key */
+.key.home{color:var(--cyan); border-top-color:#2c5663}
+.key.home:hover{color:#07090c; background:var(--cyan); border-color:var(--cyan)}
+
+.statusrow{display:flex; align-items:center; gap:calc(8px * var(--ui))}
+.statusrow .sep{width:1px; height:calc(15px * var(--ui)); background:var(--line2)}
+
+/* embedded terminal -- half width, persistent per-session panes */
+.term-wrap{
+  width:50%; flex:1; min-height:calc(240px * var(--ui));
+  margin:calc(8px * var(--ui)) calc(12px * var(--ui)) calc(12px * var(--ui));
+  border:1px solid var(--line2); border-radius:3px; background:#000;
+  position:relative; overflow:hidden;
+}
+.term-pane{position:absolute; inset:calc(6px * var(--ui)); display:none}
+.term-pane.on{display:block}
+.term-sess.on{box-shadow:0 0 16px rgba(255,90,31,.4)}

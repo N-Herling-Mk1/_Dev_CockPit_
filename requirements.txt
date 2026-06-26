@@ -1,0 +1,14 @@
+# Fleet + poller
+asyncua>=1.1.5
+PyYAML>=6.0
+
+# Cockpit web app
+Flask>=3.0
+
+# Poller -> InfluxDB (optional; --dry-run needs none of this)
+influxdb-client>=1.40
+
+# Embedded terminal (xterm.js <-> pty bridge)
+flask-sock>=0.7
+pywinpty>=2.0 ; platform_system == "Windows"
+ptyprocess>=0.7 ; platform_system != "Windows"

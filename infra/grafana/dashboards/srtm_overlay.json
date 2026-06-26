@@ -1,0 +1,66 @@
+{
+  "uid": "srtm-overlay",
+  "title": "SRTM Overlay",
+  "tags": ["srtm", "ghost"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "ghost",
+        "type": "query",
+        "datasource": { "type": "influxdb", "uid": "InfluxDB-SRTM" },
+        "query": "import \"influxdata/influxdb/schema\"\nschema.tagValues(bucket: \"srtm\", tag: \"ghost\")",
+        "current": { "text": "SRTM_Ghost002", "value": "SRTM_Ghost002" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "FPGA_temp — ghost_truth vs wincc_archive ($ghost)",
+      "type": "timeseries",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 0 },
+      "datasource": { "type": "influxdb", "uid": "InfluxDB-SRTM" },
+      "fieldConfig": { "defaults": { "custom": { "lineWidth": 2 } } },
+      "targets": [
+        {
+          "refId": "truth",
+          "query": "from(bucket:\"srtm\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn:(r)=> r._measurement==\"ghost_truth\" and r.channel==\"FPGA_temp\" and r.ghost==\"${ghost}\") |> map(fn:(r)=>({r with _field:\"truth\"}))"
+        },
+        {
+          "refId": "archive",
+          "query": "from(bucket:\"srtm\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn:(r)=> r._measurement==\"wincc_archive\" and r.channel==\"FPGA_temp\" and r.ghost==\"${ghost}\") |> map(fn:(r)=>({r with _field:\"wincc\"}))"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "ghost_truth ($ghost)",
+      "type": "timeseries",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 10 },
+      "datasource": { "type": "influxdb", "uid": "InfluxDB-SRTM" },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket:\"srtm\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn:(r)=> r._measurement==\"ghost_truth\" and r.ghost==\"${ghost}\")"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "wincc_archive ($ghost)",
+      "type": "timeseries",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 20 },
+      "datasource": { "type": "influxdb", "uid": "InfluxDB-SRTM" },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket:\"srtm\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn:(r)=> r._measurement==\"wincc_archive\" and r.ghost==\"${ghost}\")"
+        }
+      ]
+    }
+  ]
+}

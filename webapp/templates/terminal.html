@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css">
+{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <h1>TERMINAL</h1>
+    <div class="controls">
+      {% for s in sessions %}
+      <button class="btn term-sess {{ 'on' if loop.first else '' }}"
+              data-idx="{{ loop.index0 }}">{{ s.name }}</button>
+      {% endfor %}
+      <button class="btn ghost" id="term-reconnect">RECONNECT</button>
+      <span class="stat" id="term-stat">—</span>
+    </div>
+  </div>
+  <p class="hint">Shells run on the server and survive navigation, refresh, even closing the browser —
+     reconnecting replays where you left off. (Only restarting the cockpit itself ends them.)
+     Type your password to sign in (no SSH key needed). X11/WinCC GUI →
+     <a href="#" id="open-putty">native PuTTY</a>.</p>
+  <div id="term-wrap" class="term-wrap"></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/lib/addon-fit.js"></script>
+<script>
+  const wrap = document.getElementById('term-wrap');
+  const stat = document.getElementById('term-stat');
+  const sessions = {};         // idx -> {term, fit, ws, pane, idx}
+  let active = null;
+
+  function makeSession(idx) {
+    const pane = document.createElement('div');
+    pane.className = 'term-pane';
+    wrap.appendChild(pane);
+    const term = new Terminal({
+      fontFamily: 'JetBrains Mono, monospace', fontSize: 14, cursorBlink: true, scrollback: 5000,
+      theme: { background: '#000000', foreground: '#cfe3ee', cursor: '#ff5a1f', selectionBackground: '#243443' }
+    });
+    const fit = new FitAddon.FitAddon(); term.loadAddon(fit);
+    term.open(pane);
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    const ws = new WebSocket(`${proto}://${location.host}/ws/terminal?session=${idx}`);
+    const s = { term, fit, ws, pane, idx };
+    ws.onopen = () => { if (active === idx) { stat.textContent = 'connected'; fitSend(s); term.focus(); } };
+    ws.onclose = () => { if (active === idx) stat.textContent = 'disconnected'; };
+    ws.onmessage = (e) => term.write(e.data);
+    term.onData(d => { if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'input', data: d })); });
+    sessions[idx] = s;
+    return s;
+  }
+
+  function fitSend(s) {
+    try { s.fit.fit(); } catch (e) {}
+    if (s.ws.readyState === 1)
+      s.ws.send(JSON.stringify({ type: 'resize', rows: s.term.rows, cols: s.term.cols }));
+  }
+
+  function activate(idx) {
+    active = idx;
+    document.querySelectorAll('.term-sess').forEach(b =>
+      b.classList.toggle('on', Number(b.dataset.idx) === idx));
+    const s = sessions[idx] || makeSession(idx);   // lazy: only connect when first opened
+    Object.values(sessions).forEach(x => x.pane.classList.toggle('on', x.idx === idx));
+    stat.textContent = s.ws.readyState === 1 ? 'connected'
+                     : (s.ws.readyState === 0 ? 'connecting' : 'disconnected');
+    // hidden panes have zero size; fit only once the pane is visible
+    requestAnimationFrame(() => { fitSend(s); s.term.focus(); });
+  }
+
+  document.querySelectorAll('.term-sess').forEach(b =>
+    b.addEventListener('click', () => activate(Number(b.dataset.idx))));
+
+  document.getElementById('term-reconnect').addEventListener('click', () => {
+    const s = sessions[active]; if (!s) return;
+    try { if (s.ws.readyState === 1) s.ws.send(JSON.stringify({ type: 'kill' })); } catch (e) {}
+    try { s.ws.close(); } catch (e) {}
+    s.pane.remove(); delete sessions[active];
+    setTimeout(() => activate(active), 200);   // let the server kill, then respawn fresh
+  });
+
+  document.getElementById('open-putty').addEventListener('click', (e) => {
+    e.preventDefault();
+    fetch('/api/putty/launch', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: active })
+    }).then(r => r.json()).then(j => { stat.textContent = j.ok ? 'putty opened' : ('putty: ' + j.msg); });
+  });
+
+  window.addEventListener('resize', () => { const s = sessions[active]; if (s) fitSend(s); });
+  activate(0);
+</script>
+{% endblock %}
